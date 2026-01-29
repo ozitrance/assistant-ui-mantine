@@ -1,0 +1,90 @@
+.badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.25rem;
+  border-radius: 0.375rem;
+  font-weight: 600;
+  font-size: 0.75rem;
+  line-height: 1;
+  transition: background-color 150ms ease, color 150ms ease,
+    border-color 150ms ease;
+}
+
+.badge svg {
+  width: 0.75rem;
+  height: 0.75rem;
+  flex-shrink: 0;
+}
+
+.variantOutline {
+  border: 1px solid var(--input);
+  background: transparent;
+  color: var(--muted-foreground);
+}
+
+.variantOutline:hover {
+  background: var(--accent);
+  color: var(--accent-foreground);
+}
+
+.variantSecondary {
+  background: var(--secondary);
+  color: var(--secondary-foreground);
+}
+
+.variantSecondary:hover {
+  background: color-mix(in srgb, var(--secondary) 80%, transparent);
+}
+
+.variantMuted {
+  background: var(--muted);
+  color: var(--muted-foreground);
+}
+
+.variantMuted:hover {
+  color: var(--foreground);
+}
+
+.variantGhost {
+  background: transparent;
+  color: var(--muted-foreground);
+}
+
+.variantGhost:hover {
+  background: var(--accent);
+  color: var(--accent-foreground);
+}
+
+.variantInfo {
+  background: #dbeafe;
+  color: #1d4ed8;
+}
+
+.variantWarning {
+  background: #fef3c7;
+  color: #b45309;
+}
+
+.variantSuccess {
+  background: #dcfce7;
+  color: #047857;
+}
+
+.variantDestructive {
+  background: #fee2e2;
+  color: #b91c1c;
+}
+
+.sizeSm {
+  padding: 0.125rem 0.375rem;
+}
+
+.sizeDefault {
+  padding: 0.25rem 0.5rem;
+}
+
+.sizeLg {
+  padding: 0.375rem 0.625rem;
+  font-size: 0.875rem;
+}

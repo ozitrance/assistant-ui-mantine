@@ -1,0 +1,11 @@
+.mermaidDiagram {
+  border-bottom-left-radius: 0.5rem;
+  border-bottom-right-radius: 0.5rem;
+  background: var(--muted);
+  padding: 0.5rem;
+  text-align: center;
+}
+
+.mermaidDiagram svg {
+  margin: 0 auto;
+}

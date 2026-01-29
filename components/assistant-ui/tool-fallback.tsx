@@ -6,8 +6,9 @@ import {
   XCircleIcon,
 } from "lucide-react";
 import { useState } from "react";
-import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
+import { ActionIcon, Box, Group, Paper, Text } from "@mantine/core";
+import styles from "./tool-fallback.module.css";
 
 export const ToolFallback: ToolCallMessagePartComponent = ({
   toolName,
@@ -27,67 +28,111 @@ export const ToolFallback: ToolCallMessagePartComponent = ({
       : null;
 
   return (
-    <div
+    <Paper
       className={cn(
-        "aui-tool-fallback-root mb-4 flex w-full flex-col gap-3 rounded-lg border py-3",
-        isCancelled && "border-muted-foreground/30 bg-muted/30",
+        styles.root,
+        "aui-tool-fallback-root",
+        isCancelled && styles.rootCancelled,
       )}
+      withBorder
+      radius="md"
+      p="md"
     >
-      <div className="aui-tool-fallback-header flex items-center gap-2 px-4">
+      <Group className={cn(styles.header, "aui-tool-fallback-header")} gap="sm">
         {isCancelled ? (
-          <XCircleIcon className="aui-tool-fallback-icon size-4 text-muted-foreground" />
+          <XCircleIcon className={cn(styles.iconMuted, "aui-tool-fallback-icon")} />
         ) : (
-          <CheckIcon className="aui-tool-fallback-icon size-4" />
+          <CheckIcon className={cn(styles.icon, "aui-tool-fallback-icon")} />
         )}
-        <p
+        <Text
           className={cn(
-            "aui-tool-fallback-title grow",
-            isCancelled && "text-muted-foreground line-through",
+            styles.title,
+            "aui-tool-fallback-title",
+            isCancelled && styles.titleCancelled,
           )}
         >
           {isCancelled ? "Cancelled tool: " : "Used tool: "}
           <b>{toolName}</b>
-        </p>
-        <Button onClick={() => setIsCollapsed(!isCollapsed)}>
+        </Text>
+        <ActionIcon
+          variant="subtle"
+          size="sm"
+          onClick={() => setIsCollapsed(!isCollapsed)}
+          className={styles.toggleButton}
+          aria-label={isCollapsed ? "Expand tool details" : "Collapse tool details"}
+          type="button"
+        >
           {isCollapsed ? <ChevronUpIcon /> : <ChevronDownIcon />}
-        </Button>
-      </div>
+        </ActionIcon>
+      </Group>
       {!isCollapsed && (
-        <div className="aui-tool-fallback-content flex flex-col gap-2 border-t pt-2">
+        <Box className={cn(styles.content, "aui-tool-fallback-content")}>
           {cancelledReason && (
-            <div className="aui-tool-fallback-cancelled-root px-4">
-              <p className="aui-tool-fallback-cancelled-header font-semibold text-muted-foreground">
+            <Box
+              className={cn(
+                styles.cancelledRoot,
+                "aui-tool-fallback-cancelled-root",
+              )}
+            >
+              <Text
+                className={cn(
+                  styles.cancelledHeader,
+                  "aui-tool-fallback-cancelled-header",
+                )}
+              >
                 Cancelled reason:
-              </p>
-              <p className="aui-tool-fallback-cancelled-reason text-muted-foreground">
+              </Text>
+              <Text
+                className={cn(
+                  styles.cancelledReason,
+                  "aui-tool-fallback-cancelled-reason",
+                )}
+              >
                 {cancelledReason}
-              </p>
-            </div>
+              </Text>
+            </Box>
           )}
-          <div
+          <Box
             className={cn(
-              "aui-tool-fallback-args-root px-4",
-              isCancelled && "opacity-60",
+              styles.argsRoot,
+              "aui-tool-fallback-args-root",
+              isCancelled && styles.dimmed,
             )}
           >
-            <pre className="aui-tool-fallback-args-value whitespace-pre-wrap">
+            <pre className={cn(styles.pre, "aui-tool-fallback-args-value")}>
               {argsText}
             </pre>
-          </div>
+          </Box>
           {!isCancelled && result !== undefined && (
-            <div className="aui-tool-fallback-result-root border-t border-dashed px-4 pt-2">
-              <p className="aui-tool-fallback-result-header font-semibold">
+            <Box
+              className={cn(
+                styles.resultRoot,
+                "aui-tool-fallback-result-root",
+              )}
+            >
+              <Text
+                className={cn(
+                  styles.resultHeader,
+                  "aui-tool-fallback-result-header",
+                )}
+              >
                 Result:
-              </p>
-              <pre className="aui-tool-fallback-result-content whitespace-pre-wrap">
+              </Text>
+              <pre
+                className={cn(
+                  styles.pre,
+                  styles.resultContent,
+                  "aui-tool-fallback-result-content",
+                )}
+              >
                 {typeof result === "string"
                   ? result
                   : JSON.stringify(result, null, 2)}
               </pre>
-            </div>
+            </Box>
           )}
-        </div>
+        </Box>
       )}
-    </div>
+    </Paper>
   );
 };

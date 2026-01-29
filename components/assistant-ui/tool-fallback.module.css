@@ -1,0 +1,91 @@
+.root {
+  margin-bottom: 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  width: 100%;
+}
+
+.rootCancelled {
+  border-color: color-mix(in srgb, var(--muted-foreground) 30%, transparent);
+  background: color-mix(in srgb, var(--muted) 30%, transparent);
+}
+
+.header {
+  align-items: center;
+}
+
+.icon {
+  width: 1rem;
+  height: 1rem;
+}
+
+.iconMuted {
+  width: 1rem;
+  height: 1rem;
+  color: var(--muted-foreground);
+}
+
+.title {
+  flex: 1;
+}
+
+.titleCancelled {
+  color: var(--muted-foreground);
+  text-decoration: line-through;
+}
+
+.toggleButton {
+  margin-left: auto;
+}
+
+.content {
+  border-top: 1px solid var(--border);
+  padding-top: 0.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.cancelledRoot {
+  padding: 0 0.5rem;
+}
+
+.cancelledHeader {
+  font-weight: 600;
+  color: var(--muted-foreground);
+}
+
+.cancelledReason {
+  color: var(--muted-foreground);
+}
+
+.argsRoot {
+  padding: 0 0.5rem;
+}
+
+.dimmed {
+  opacity: 0.6;
+}
+
+.pre {
+  white-space: pre-wrap;
+  word-break: break-word;
+  font-family: var(--font-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
+  font-size: 0.875rem;
+  margin: 0;
+}
+
+.resultRoot {
+  border-top: 1px dashed var(--border);
+  padding: 0.5rem 0.5rem 0;
+}
+
+.resultHeader {
+  font-weight: 600;
+  margin-bottom: 0.25rem;
+}
+
+.resultContent {
+  margin: 0;
+}

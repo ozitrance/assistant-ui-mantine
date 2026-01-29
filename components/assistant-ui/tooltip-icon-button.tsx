@@ -1,40 +1,35 @@
 "use client";
 
-import { ComponentPropsWithRef, forwardRef } from "react";
-import { Slottable } from "@radix-ui/react-slot";
-
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipTrigger,
-} from "@/components/ui/tooltip";
-import { Button } from "@/components/ui/button";
+import { forwardRef, type ComponentPropsWithoutRef } from "react";
+import { ActionIcon, Tooltip, type ActionIconProps, type TooltipProps } from "@mantine/core";
 import { cn } from "@/lib/utils";
+import styles from "./tooltip-icon-button.module.css";
 
-export type TooltipIconButtonProps = ComponentPropsWithRef<typeof Button> & {
-  tooltip: string;
-  side?: "top" | "bottom" | "left" | "right";
-};
+export type TooltipIconButtonProps = ActionIconProps &
+  ComponentPropsWithoutRef<"button"> & {
+    tooltip: string;
+    side?: TooltipProps["position"];
+  };
 
 export const TooltipIconButton = forwardRef<
   HTMLButtonElement,
   TooltipIconButtonProps
->(({ children, tooltip, side = "bottom", className, ...rest }, ref) => {
+>(({ children, tooltip, side = "bottom", className, size = "sm", ...rest }, ref) => {
+  const ariaLabel =
+    (rest as { "aria-label"?: string })["aria-label"] ?? tooltip;
+
   return (
-    <Tooltip>
-      <TooltipTrigger asChild>
-        <Button
-          variant="ghost"
-          size="icon"
-          {...rest}
-          className={cn("aui-button-icon size-6 p-1", className)}
-          ref={ref}
-        >
-          <Slottable>{children}</Slottable>
-          <span className="aui-sr-only sr-only">{tooltip}</span>
-        </Button>
-      </TooltipTrigger>
-      <TooltipContent side={side}>{tooltip}</TooltipContent>
+    <Tooltip label={tooltip} position={side} withArrow>
+      <ActionIcon
+        {...rest}
+        ref={ref}
+        size={size}
+        aria-label={ariaLabel}
+        className={cn(styles.iconButton, "aui-button-icon", className)}
+      >
+        {children}
+        <span className={cn(styles.srOnly, "aui-sr-only")}>{tooltip}</span>
+      </ActionIcon>
     </Tooltip>
   );
 });

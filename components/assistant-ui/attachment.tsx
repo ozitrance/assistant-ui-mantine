@@ -1,6 +1,16 @@
 "use client";
 
-import { PropsWithChildren, useEffect, useState, type FC } from "react";
+import {
+  PropsWithChildren,
+  useEffect,
+  useState,
+  type FC,
+  type KeyboardEvent,
+  type MouseEvent,
+  type ReactElement,
+  cloneElement,
+  isValidElement,
+} from "react";
 import { XIcon, PlusIcon, FileText } from "lucide-react";
 import {
   AttachmentPrimitive,
@@ -10,20 +20,11 @@ import {
   useAssistantApi,
 } from "@assistant-ui/react";
 import { useShallow } from "zustand/shallow";
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipTrigger,
-} from "@/components/ui/tooltip";
-import {
-  Dialog,
-  DialogTitle,
-  DialogContent,
-  DialogTrigger,
-} from "@/components/ui/dialog";
-import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
+import { Avatar, Box, Modal, Tooltip } from "@mantine/core";
+import { useDisclosure } from "@mantine/hooks";
 import { TooltipIconButton } from "@/components/assistant-ui/tooltip-icon-button";
 import { cn } from "@/lib/utils";
+import styles from "./attachment.module.css";
 
 const useFileSrc = (file: File | undefined) => {
   const [src, setSrc] = useState<string | undefined>(undefined);
@@ -71,10 +72,11 @@ const AttachmentPreview: FC<AttachmentPreviewProps> = ({ src }) => {
       src={src}
       alt="Image Preview"
       className={cn(
-        "block h-auto max-h-[80vh] w-auto max-w-full object-contain",
+        styles.previewImage,
+        isLoaded ? styles.previewImageLoaded : styles.previewImageLoading,
         isLoaded
           ? "aui-attachment-preview-image-loaded"
-          : "aui-attachment-preview-image-loading invisible",
+          : "aui-attachment-preview-image-loading",
       )}
       onLoad={() => setIsLoaded(true)}
     />
@@ -83,26 +85,87 @@ const AttachmentPreview: FC<AttachmentPreviewProps> = ({ src }) => {
 
 const AttachmentPreviewDialog: FC<PropsWithChildren> = ({ children }) => {
   const src = useAttachmentSrc();
+  const [opened, { open, close }] = useDisclosure(false);
 
   if (!src) return children;
 
+  const handleKeyDown = (event: KeyboardEvent) => {
+    if (event.key === "Enter" || event.key === " ") {
+      event.preventDefault();
+      open();
+    }
+  };
+
+  type TriggerProps = {
+    onClick?: (event: MouseEvent) => void;
+    onKeyDown?: (event: KeyboardEvent) => void;
+    className?: string;
+    role?: string;
+    tabIndex?: number;
+  };
+
+  const element = isValidElement(children)
+    ? (children as ReactElement<TriggerProps>)
+    : null;
+
+  const trigger =
+    element &&
+    cloneElement(element, {
+      onClick: (event: MouseEvent) => {
+        element.props?.onClick?.(event);
+        if (!event.defaultPrevented) {
+          open();
+        }
+      },
+      onKeyDown: (event: KeyboardEvent) => {
+        element.props?.onKeyDown?.(event);
+        handleKeyDown(event);
+      },
+      className: cn(
+        styles.previewTrigger,
+        "aui-attachment-preview-trigger",
+        element.props?.className,
+      ),
+      role: "button",
+      tabIndex: 0,
+    });
+
   return (
-    <Dialog>
-      <DialogTrigger
-        className="aui-attachment-preview-trigger cursor-pointer transition-colors hover:bg-accent/50"
-        asChild
+    <>
+      {trigger ?? (
+        <Box
+          className={cn(styles.previewTrigger, "aui-attachment-preview-trigger")}
+          onClick={open}
+          onKeyDown={handleKeyDown}
+          role="button"
+          tabIndex={0}
+        >
+          {children}
+        </Box>
+      )}
+      <Modal
+        opened={opened}
+        onClose={close}
+        size="xl"
+        centered
+        withCloseButton
+        classNames={{
+          content: cn(
+            styles.previewModalContent,
+            "aui-attachment-preview-dialog-content",
+          ),
+          header: cn(
+            styles.previewModalHeader,
+            "aui-attachment-preview-dialog-header",
+          ),
+        }}
+        title={<span className={cn(styles.srOnly, "aui-sr-only")}>Image Attachment Preview</span>}
       >
-        {children}
-      </DialogTrigger>
-      <DialogContent className="aui-attachment-preview-dialog-content p-2 sm:max-w-3xl [&>button]:rounded-full [&>button]:bg-foreground/60 [&>button]:p-1 [&>button]:opacity-100 [&>button]:ring-0! [&_svg]:text-background [&>button]:hover:[&_svg]:text-destructive">
-        <DialogTitle className="aui-sr-only sr-only">
-          Image Attachment Preview
-        </DialogTitle>
-        <div className="aui-attachment-preview relative mx-auto flex max-h-[80dvh] w-full items-center justify-center overflow-hidden bg-background">
+        <div className={cn(styles.previewBody, "aui-attachment-preview")}>
           <AttachmentPreview src={src} />
         </div>
-      </DialogContent>
-    </Dialog>
+      </Modal>
+    </>
   );
 };
 
@@ -113,15 +176,18 @@ const AttachmentThumb: FC = () => {
   const src = useAttachmentSrc();
 
   return (
-    <Avatar className="aui-attachment-tile-avatar h-full w-full rounded-none">
-      <AvatarImage
-        src={src}
-        alt="Attachment preview"
-        className="aui-attachment-tile-image object-cover"
-      />
-      <AvatarFallback delayMs={isImage ? 200 : 0}>
-        <FileText className="aui-attachment-tile-fallback-icon size-8 text-muted-foreground" />
-      </AvatarFallback>
+    <Avatar
+      src={src}
+      alt="Attachment preview"
+      radius={0}
+      size="100%"
+      className={cn(styles.attachmentAvatar, "aui-attachment-tile-avatar")}
+      classNames={{
+        image: cn(styles.attachmentImage, "aui-attachment-tile-image"),
+        placeholder: cn(styles.attachmentPlaceholder, "aui-attachment-tile-placeholder"),
+      }}
+    >
+      <FileText className={cn(styles.attachmentFallbackIcon, "aui-attachment-tile-fallback-icon")} />
     </Avatar>
   );
 };
@@ -149,35 +215,32 @@ const AttachmentUI: FC = () => {
   });
 
   return (
-    <Tooltip>
+    <Tooltip label={<AttachmentPrimitive.Name />} position="top" withArrow>
       <AttachmentPrimitive.Root
         className={cn(
-          "aui-attachment-root relative",
-          isImage &&
-            "aui-attachment-root-composer only:[&>#attachment-tile]:size-24",
+          styles.attachmentRoot,
+          "aui-attachment-root",
+          isImage && styles.attachmentRootComposer,
+          isImage && "aui-attachment-root-composer",
         )}
       >
         <AttachmentPreviewDialog>
-          <TooltipTrigger asChild>
-            <div
-              className={cn(
-                "aui-attachment-tile size-14 cursor-pointer overflow-hidden rounded-[14px] border bg-muted transition-opacity hover:opacity-75",
-                isComposer &&
-                  "aui-attachment-tile-composer border-foreground/20",
-              )}
-              role="button"
-              id="attachment-tile"
-              aria-label={`${typeLabel} attachment`}
-            >
-              <AttachmentThumb />
-            </div>
-          </TooltipTrigger>
+          <div
+            className={cn(
+              styles.attachmentTile,
+              "aui-attachment-tile",
+              isComposer && styles.attachmentTileComposer,
+              isComposer && "aui-attachment-tile-composer",
+            )}
+            role="button"
+            id="attachment-tile"
+            aria-label={`${typeLabel} attachment`}
+          >
+            <AttachmentThumb />
+          </div>
         </AttachmentPreviewDialog>
         {isComposer && <AttachmentRemove />}
       </AttachmentPrimitive.Root>
-      <TooltipContent side="top">
-        <AttachmentPrimitive.Name />
-      </TooltipContent>
     </Tooltip>
   );
 };
@@ -187,10 +250,15 @@ const AttachmentRemove: FC = () => {
     <AttachmentPrimitive.Remove asChild>
       <TooltipIconButton
         tooltip="Remove file"
-        className="aui-attachment-tile-remove absolute top-1.5 right-1.5 size-3.5 rounded-full bg-white text-muted-foreground opacity-100 shadow-sm hover:bg-white! [&_svg]:text-black hover:[&_svg]:text-destructive"
+        className={cn(
+          styles.attachmentRemove,
+          "aui-attachment-tile-remove",
+        )}
         side="top"
+        size={16}
+        radius="xl"
       >
-        <XIcon className="aui-attachment-remove-icon size-3 dark:stroke-[2.5px]" />
+        <XIcon className={cn(styles.attachmentRemoveIcon, "aui-attachment-remove-icon")} />
       </TooltipIconButton>
     </AttachmentPrimitive.Remove>
   );
@@ -198,7 +266,12 @@ const AttachmentRemove: FC = () => {
 
 export const UserMessageAttachments: FC = () => {
   return (
-    <div className="aui-user-message-attachments-end col-span-full col-start-1 row-start-1 flex w-full flex-row justify-end gap-2">
+    <div
+      className={cn(
+        styles.userMessageAttachments,
+        "aui-user-message-attachments-end",
+      )}
+    >
       <MessagePrimitive.Attachments components={{ Attachment: AttachmentUI }} />
     </div>
   );
@@ -206,7 +279,7 @@ export const UserMessageAttachments: FC = () => {
 
 export const ComposerAttachments: FC = () => {
   return (
-    <div className="aui-composer-attachments mb-2 flex w-full flex-row items-center gap-2 overflow-x-auto px-1.5 pt-0.5 pb-1 empty:hidden">
+    <div className={cn(styles.composerAttachments, "aui-composer-attachments")}>
       <ComposerPrimitive.Attachments
         components={{ Attachment: AttachmentUI }}
       />
@@ -220,12 +293,15 @@ export const ComposerAddAttachment: FC = () => {
       <TooltipIconButton
         tooltip="Add Attachment"
         side="bottom"
-        variant="ghost"
-        size="icon"
-        className="aui-composer-add-attachment size-8.5 rounded-full p-1 font-semibold text-xs hover:bg-muted-foreground/15 dark:border-muted-foreground/15 dark:hover:bg-muted-foreground/30"
+        variant="subtle"
+        size="md"
+        className={cn(
+          styles.composerAddAttachment,
+          "aui-composer-add-attachment",
+        )}
         aria-label="Add Attachment"
       >
-        <PlusIcon className="aui-attachment-add-icon size-5 stroke-[1.5px]" />
+        <PlusIcon className={cn(styles.composerAddAttachmentIcon, "aui-attachment-add-icon")} />
       </TooltipIconButton>
     </ComposerPrimitive.AddAttachment>
   );

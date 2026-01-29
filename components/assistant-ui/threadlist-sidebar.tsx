@@ -1,73 +1,87 @@
 import * as React from "react";
 import { Github, MessagesSquare } from "lucide-react";
 import Link from "next/link";
-import {
-  Sidebar,
-  SidebarContent,
-  SidebarFooter,
-  SidebarHeader,
-  SidebarMenu,
-  SidebarMenuButton,
-  SidebarMenuItem,
-  SidebarRail,
-} from "@/components/ui/sidebar";
+import { Anchor, Box, Group, ScrollArea, Stack, Text, ThemeIcon, type BoxProps } from "@mantine/core";
 import { ThreadList } from "@/components/assistant-ui/thread-list";
+import { cn } from "@/lib/utils";
+import styles from "./threadlist-sidebar.module.css";
 
 export function ThreadListSidebar({
+  className,
   ...props
-}: React.ComponentProps<typeof Sidebar>) {
+}: BoxProps) {
   return (
-    <Sidebar {...props}>
-      <SidebarHeader className="aui-sidebar-header mb-2 border-b">
-        <div className="aui-sidebar-header-content flex items-center justify-between">
-          <SidebarMenu>
-            <SidebarMenuItem>
-              <SidebarMenuButton size="lg" asChild>
-                <Link
-                  href="https://assistant-ui.com"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  <div className="aui-sidebar-header-icon-wrapper flex aspect-square size-8 items-center justify-center rounded-lg bg-sidebar-primary text-sidebar-primary-foreground">
-                    <MessagesSquare className="aui-sidebar-header-icon size-4" />
-                  </div>
-                  <div className="aui-sidebar-header-heading mr-6 flex flex-col gap-0.5 leading-none">
-                    <span className="aui-sidebar-header-title font-semibold">
-                      assistant-ui
-                    </span>
-                  </div>
-                </Link>
-              </SidebarMenuButton>
-            </SidebarMenuItem>
-          </SidebarMenu>
-        </div>
-      </SidebarHeader>
-      <SidebarContent className="aui-sidebar-content px-2">
-        <ThreadList />
-      </SidebarContent>
-      <SidebarRail />
-      <SidebarFooter className="aui-sidebar-footer border-t">
-        <SidebarMenu>
-          <SidebarMenuItem>
-            <SidebarMenuButton size="lg" asChild>
-              <Link
-                href="https://github.com/assistant-ui/assistant-ui"
-                target="_blank"
+    <Box
+      component="aside"
+      className={cn(styles.sidebar, "aui-sidebar", className)}
+      {...props}
+    >
+      <Box className={cn(styles.header, "aui-sidebar-header")}>
+        <Group justify="space-between" className="aui-sidebar-header-content">
+          <Anchor
+            component={Link}
+            href="https://assistant-ui.com"
+            target="_blank"
+            rel="noopener noreferrer"
+            className={cn(styles.headerLink, "aui-sidebar-header-link")}
+          >
+            <Group gap="sm">
+              <ThemeIcon
+                radius="md"
+                size="lg"
+                className={cn(
+                  styles.headerIconWrapper,
+                  "aui-sidebar-header-icon-wrapper",
+                )}
               >
-                <div className="aui-sidebar-footer-icon-wrapper flex aspect-square size-8 items-center justify-center rounded-lg bg-sidebar-primary text-sidebar-primary-foreground">
-                  <Github className="aui-sidebar-footer-icon size-4" />
-                </div>
-                <div className="aui-sidebar-footer-heading flex flex-col gap-0.5 leading-none">
-                  <span className="aui-sidebar-footer-title font-semibold">
-                    GitHub
-                  </span>
-                  <span>View Source</span>
-                </div>
-              </Link>
-            </SidebarMenuButton>
-          </SidebarMenuItem>
-        </SidebarMenu>
-      </SidebarFooter>
-    </Sidebar>
+                <MessagesSquare className={cn(styles.headerIcon, "aui-sidebar-header-icon")} />
+              </ThemeIcon>
+              <Stack gap={2} className={cn(styles.headerHeading, "aui-sidebar-header-heading")}>
+                <Text fw={600} className={cn(styles.headerTitle, "aui-sidebar-header-title")}>
+                  assistant-ui
+                </Text>
+              </Stack>
+            </Group>
+          </Anchor>
+        </Group>
+      </Box>
+
+      <Box className={cn(styles.content, "aui-sidebar-content")}>
+        <ScrollArea className={styles.scrollArea}>
+          <ThreadList />
+        </ScrollArea>
+      </Box>
+
+      <Box className={cn(styles.footer, "aui-sidebar-footer")}>
+        <Anchor
+          component={Link}
+          href="https://github.com/assistant-ui/assistant-ui"
+          target="_blank"
+          rel="noopener noreferrer"
+          className={cn(styles.footerLink, "aui-sidebar-footer-link")}
+        >
+          <Group gap="sm">
+            <ThemeIcon
+              radius="md"
+              size="lg"
+              className={cn(
+                styles.footerIconWrapper,
+                "aui-sidebar-footer-icon-wrapper",
+              )}
+            >
+              <Github className={cn(styles.footerIcon, "aui-sidebar-footer-icon")} />
+            </ThemeIcon>
+            <Stack gap={2} className={cn(styles.footerHeading, "aui-sidebar-footer-heading")}>
+              <Text fw={600} className={cn(styles.footerTitle, "aui-sidebar-footer-title")}>
+                GitHub
+              </Text>
+              <Text size="sm" className={styles.footerSubtitle}>
+                View Source
+              </Text>
+            </Stack>
+          </Group>
+        </Anchor>
+      </Box>
+    </Box>
   );
 }
